@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi semana · Dashboard 4 semanas</title>
+  <style>
+    :root {
+      --bg: #fff7fb;
+      --surface: #ffffff;
+      --surface-2: #fff0f7;
+      --text: #2f1737;
+      --muted: #8a7a8d;
+      --pink: #f472b6;
+      --pink-2: #ec4899;
+      --pink-soft: #fde7f2;
+      --purple: #a78bfa;
+      --purple-soft: #ede9fe;
+      --blue-soft: #e0f2fe;
+      --mint-soft: #dcfce7;
+      --amber-soft: #fef3c7;
+      --red-soft: #fee2e2;
+      --border: #f7d4e7;
+      --shadow: 0 14px 40px rgba(190, 24, 93, 0.10);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 15%, rgba(244,114,182,0.14), transparent 26%),
+        radial-gradient(circle at 88% 12%, rgba(167,139,250,0.14), transparent 24%),
+        radial-gradient(circle at 78% 82%, rgba(34,197,94,0.08), transparent 22%),
+        linear-gradient(180deg, #fff8fc 0%, #fff4fb 100%);
+      min-height: 100vh;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 28px));
+      margin: 18px auto 36px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(255,240,247,0.96));
+      border: 1px solid rgba(247,212,231,0.95);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 26px 24px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(10px);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .hero::before {
+      width: 170px;
+      height: 170px;
+      right: -40px;
+      top: -30px;
+      background: rgba(244,114,182,0.16);
+    }
+
+    .hero::after {
+      width: 140px;
+      height: 140px;
+      left: -40px;
+      bottom: -40px;
+      background: rgba(167,139,250,0.14);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .kawaii {
+      font-size: 1.15rem;
+      letter-spacing: 0.08em;
+      color: var(--pink-2);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 780px;
+      font-size: 0.98rem;
+    }
+
+    .pillbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .pill {
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      background: #fff;
+      box-shadow: 0 8px 18px rgba(244,114,182,0.08);
+    }
+
+    .pill.pink { background: var(--pink-soft); color: #9d174d; }
+    .pill.purple { background: var(--purple-soft); color: #5b21b6; }
+    .pill.blue { background: var(--blue-soft); color: #1d4ed8; }
+    .pill.green { background: var(--mint-soft); color: #166534; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.94);
+      border: 1px solid rgba(247,212,231,0.95);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: -4px 0 14px;
+    }
+
+    .calendar-head {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .day {
+      min-height: 96px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid #f7deea;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .day:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(244,114,182,0.10);
+    }
+
+    .day.outside {
+      opacity: 0.46;
+      background: #fcfbfd;
+    }
+
+    .day.past {
+      background: linear-gradient(180deg, #faf7fb 0%, #f8f5fa 100%);
+    }
+
+    .day.future {
+      background: linear-gradient(180deg, #fffaff 0%, #fff 100%);
+    }
+
+    .day.today {
+      border-color: rgba(244,114,182,0.9);
+      background: linear-gradient(180deg, #fff0f8 0%, #fff7fb 100%);
+      box-shadow: inset 0 0 0 1px rgba(244,114,182,0.35);
+    }
+
+    .day-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .day-num {
+      font-weight: 900;
+      font-size: 0.92rem;
+    }
+
+    .month-label {
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .micro-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      line-height: 1;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tag.mail { background: var(--blue-soft); color: #1d4ed8; }
+    .tag.task { background: var(--amber-soft); color: #9a3412; }
+    .tag.date { background: var(--purple-soft); color: #5b21b6; }
+    .tag.action { background: var(--mint-soft); color: #166534; }
+    .tag.today { background: var(--pink-soft); color: #9d174d; }
+
+    .weeks {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .week-box {
+      background: linear-gradient(180deg, #fff 0%, #fff8fc 100%);
+      border: 1px solid #f7ddea;
+      border-radius: 16px;
+      padding: 14px;
+      min-height: 200px;
+    }
+
+    .week-box h3 {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      line-height: 1.2;
+    }
+
+    .week-box small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.76rem;
+      margin-top: 2px;
+    }
+
+    .mini-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.82rem;
+    }
+
+    .mini-item {
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #f8e4ee;
+      line-height: 1.35;
+    }
+
+    .mini-item b { font-weight: 900; }
+
+    .mail-groups {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mail-box {
+      border-radius: 16px;
+      border: 1px solid #f7ddea;
+      background: linear-gradient(180deg, #fff 0%, #fffbfe 100%);
+      padding: 14px;
+    }
+
+    .mail-box h4 {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+    }
+
+    .mail-box ul,
+    .alerts ul,
+    .task-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .mail-box li {
+      border-radius: 12px;
+      padding: 10px;
+      background: #fff;
+      border: 1px solid #f8e4ee;
+      font-size: 0.82rem;
+      line-height: 1.38;
+    }
+
+    .task-block {
+      display: grid;
+      gap: 12px;
+    }
+
+    .task-group {
+      border: 1px solid #f7ddea;
+      border-radius: 16px;
+      padding: 14px;
+      background: linear-gradient(180deg, #fff 0%, #fff9fd 100%);
+    }
+
+    .task-group h4 {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+    }
+
+    .task-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: start;
+      padding: 10px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #f8e4ee;
+      font-size: 0.83rem;
+      line-height: 1.35;
+    }
+
+    .task-item input[type="checkbox"] {
+      accent-color: #ec4899;
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+    }
+
+    .task-item.done .task-main {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+
+    .urgency {
+      padding: 4px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .u1 { background: var(--red-soft); color: #b91c1c; }
+    .u2 { background: #ffedd5; color: #c2410c; }
+    .u3 { background: var(--amber-soft); color: #92400e; }
+    .u4 { background: var(--mint-soft); color: #166534; }
+    .u5 { background: #e5e7eb; color: #4b5563; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .alerts {
+      display: grid;
+      gap: 10px;
+    }
+
+    .alert-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 12px 12px 13px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fff 0%, #fff8fc 100%);
+      border: 1px solid #f7ddea;
+      font-size: 0.84rem;
+      line-height: 1.35;
+    }
+
+    .alert-main b { font-weight: 900; }
+
+    .dismiss,
+    .ghost {
+      border: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 8px 11px;
+    }
+
+    .dismiss {
+      background: var(--pink-soft);
+      color: #9d174d;
+    }
+
+    .ghost {
+      background: #fff;
+      color: var(--muted);
+      border: 1px solid #f3d2e4;
+    }
+
+    .helper {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fff, #fff9fd);
+      border: 1px dashed #f2bfd9;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 1040px) {
+      .grid,
+      .weeks,
+      .mail-groups { grid-template-columns: 1fr; }
+      .day { min-height: 88px; }
+    }
+
+    @media (max-width: 700px) {
+      .page { width: min(100%, calc(100% - 16px)); }
+      .hero, .card { padding: 16px; border-radius: 20px; }
+      .calendar-head, .calendar-grid { gap: 6px; }
+      .day { min-height: 76px; padding: 8px; }
+      .tag { font-size: 0.62rem; padding: 3px 6px; }
+      .task-item, .alert-item { grid-template-columns: auto 1fr; }
+      .task-item .urgency, .alert-item button { grid-column: 2; justify-self: start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="kawaii">✿ ୨୧ ♡ Dashboard semanal</div>
+          <h1>Mi semana <span style="color:#be185d;">en 4 semanas</span></h1>
+          <p>
+            Plantilla visual para combinar <b>calendario</b>, <b>tareas</b>, <b>correos de los últimos 20 días</b> y <b>alertas</b>.
+            Está pensada para mostrar 2 semanas hacia atrás, el día actual y 2 semanas hacia adelante.
+          </p>
+        </div>
+        <button class="ghost" id="resetLocal">Restablecer marcas locales</button>
+      </div>
+      <div class="pillbar">
+        <span class="pill pink">📧 Correos por epígrafes</span>
+        <span class="pill purple">🗓️ Calendario visual dinámico</span>
+        <span class="pill blue">☑️ Tareas ordenadas</span>
+        <span class="pill green">⚠️ Alertas ocultables</span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2 class="section-title">🗓️ Calendario visual · 2 semanas atrás + hoy + 2 semanas adelante</h2>
+        <p class="section-sub">El bloque de fechas se recalcula automáticamente al abrir el HTML.</p>
+        <div class="calendar-head">
+          <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+        <div class="legend">
+          <span class="tag mail">📧 correos</span>
+          <span class="tag task">☑ vencidas / pendientes</span>
+          <span class="tag date">📅 citas</span>
+          <span class="tag action">↗ acciones previsibles</span>
+          <span class="tag today">Hoy</span>
+        </div>
+        <div class="helper">
+          Esta vista es la parte <b>visual</b>. El detalle de qué mostrar en pasado y futuro se desarrolla justo debajo,
+          organizado por semanas para que puedas leerlo de un vistazo.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">⚠️ Alertas importantes</h2>
+        <p class="section-sub">Diseñadas para ser exhaustivas: vencimientos, solapes, respuestas, seguimientos y recordatorios.</p>
+        <div class="alerts" id="alertsList">
+          <div class="alert-item" data-alert="a1">
+            <div class="alert-main"><b>Vencido.</b> Revisar primero cualquier tarea con fecha pasada y sin marcar como completada.</div>
+            <button class="dismiss" type="button">Hecho</button>
+          </div>
+          <div class="alert-item" data-alert="a2">
+            <div class="alert-main"><b>Respuesta pendiente.</b> Separar correos que pidan contestación, documentación o confirmación.</div>
+            <button class="dismiss" type="button">Hecho</button>
+          </div>
+          <div class="alert-item" data-alert="a3">
+            <div class="alert-main"><b>Arrastre semanal.</b> Lo que viene de semanas anteriores debe priorizarse antes de cargar tareas nuevas.</div>
+            <button class="dismiss" type="button">Hecho</button>
+          </div>
+          <div class="alert-item" data-alert="a4">
+            <div class="alert-main"><b>Mirada preventiva.</b> Anotar acciones deducidas de correos para que no se queden “implícitas”.</div>
+            <button class="dismiss" type="button">Hecho</button>
+          </div>
+          <div class="alert-item" data-alert="a5">
+            <div class="alert-main"><b>Calendario.</b> Revisar citas cercanas y preparar documentación o materiales con antelación.</div>
+            <button class="dismiss" type="button">Hecho</button>
+          </div>
+          <div class="alert-item" data-alert="a6">
+            <div class="alert-main"><b>Seguimiento.</b> Si un correo abre una gestión, conviene generar tarea específica y fecha.</div>
+            <button class="dismiss" type="button">Hecho</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="card" style="margin-top:18px;">
+      <h2 class="section-title">🧭 Resumen de 5 bloques (2 atrás + hoy + 2 adelante)</h2>
+      <p class="section-sub">En las semanas pasadas: correos resumidos y tareas vencidas. En el presente y futuro: tareas, acciones previsibles y citas.</p>
+      <div class="weeks">
+        <article class="week-box">
+          <h3>◀ Semana -2 <small>Foco retrospectivo</small></h3>
+          <ul class="mini-list">
+            <li class="mini-item"><b>📧 Correo:</b> [Resumen breve del asunto más relevante recibido esa semana]</li>
+            <li class="mini-item"><b>📧 Correo:</b> [Otro asunto agrupado por tema o remitente]</li>
+            <li class="mini-item"><b>☑ Tarea vencida:</b> [Tarea antigua aún sin completar]</li>
+          </ul>
+        </article>
+
+        <article class="week-box">
+          <h3>◀ Semana -1 <small>Arrastres cercanos</small></h3>
+          <ul class="mini-list">
+            <li class="mini-item"><b>📧 Correo:</b> [Mensaje pendiente de revisar / responder]</li>
+            <li class="mini-item"><b>☑ Tarea vencida:</b> [Pendiente que sigue abierta]</li>
+            <li class="mini-item"><b>☑ Tarea vencida:</b> [Otra tarea sin cerrar]</li>
+          </ul>
+        </article>
+
+        <article class="week-box">
+          <h3>● Hoy / Semana actual <small>Qué no perder de vista</small></h3>
+          <ul class="mini-list">
+            <li class="mini-item"><b>📧 Correo:</b> [Lo urgente de los últimos días]</li>
+            <li class="mini-item"><b>☑ Prioridad:</b> [Tarea que debe salir ya]</li>
+            <li class="mini-item"><b>📅 Cita:</b> [Evento o compromiso más cercano]</li>
+          </ul>
+        </article>
+
+        <article class="week-box">
+          <h3>▶ Semana +1 <small>Próximos 7 días</small></h3>
+          <ul class="mini-list">
+            <li class="mini-item"><b>☑ Tarea pendiente:</b> [Entrega o gestión prevista]</li>
+            <li class="mini-item"><b>↗ Acción previsible:</b> [Acción deducida de un correo]</li>
+            <li class="mini-item"><b>📅 Cita:</b> [Evento del calendario relevante]</li>
+          </ul>
+        </article>
+
+        <article class="week-box">
+          <h3>▶ Semana +2 <small>Mirada preventiva</small></h3>
+          <ul class="mini-list">
+            <li class="mini-item"><b>☑ Tarea pendiente:</b> [Pendiente futura ya identificada]</li>
+            <li class="mini-item"><b>↗ Acción previsible:</b> [Preparación o seguimiento]</li>
+            <li class="mini-item"><b>📅 Cita:</b> [Compromiso próximo que conviene anticipar]</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="grid" style="margin-top:18px; align-items:start;">
+      <section class="card">
+        <h2 class="section-title">📧 Correos de los últimos 20 días · resumen por epígrafes</h2>
+        <p class="section-sub">Pensado para no listar todo: agrupa por asuntos y te deja el mensaje práctico.</p>
+        <div class="mail-groups">
+          <div class="mail-box">
+            <h4>🏫 Centro / gestión</h4>
+            <ul>
+              <li>[Resumen corto de comunicaciones internas: qué ha llegado y qué implica]</li>
+              <li>[Cambios, avisos o solicitudes que abren tarea o seguimiento]</li>
+            </ul>
+          </div>
+          <div class="mail-box">
+            <h4>👩‍🎓 Alumnado / familias</h4>
+            <ul>
+              <li>[Mensajes que requieren respuesta, revisión o coordinación]</li>
+              <li>[Temas con documentación, tutorías o incidencias pendientes]</li>
+            </ul>
+          </div>
+          <div class="mail-box">
+            <h4>🤝 Empresas / colaboraciones</h4>
+            <ul>
+              <li>[Correos vinculados a prácticas, coordinación o validaciones]</li>
+              <li>[Seguimientos abiertos que conviene cerrar esta semana]</li>
+            </ul>
+          </div>
+          <div class="mail-box">
+            <h4>🧾 Pendientes reales</h4>
+            <ul>
+              <li>[Qué necesita respuesta explícita]</li>
+              <li>[Qué solo debe archivarse, delegarse o convertir en tarea]</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">☑️ Tareas pendientes (sin completadas)</h2>
+        <p class="section-sub">Orden: vencidas → cumplimiento próximo → cumplimiento futuro → sin fecha. Las marcas se guardan solo en este navegador.</p>
+        <div class="task-block">
+          <div class="task-group">
+            <h4>1. Vencidas</h4>
+            <ul class="task-list">
+              <li class="task-item" data-task="t1">
+                <input type="checkbox" />
+                <div class="task-main"><b>[Tarea vencida 1]</b><br><span style="color:var(--muted)">Fecha pasada · prioridad inmediata</span></div>
+                <span class="urgency u1">🎯 YA</span>
+              </li>
+              <li class="task-item" data-task="t2">
+                <input type="checkbox" />
+                <div class="task-main"><b>[Tarea vencida 2]</b><br><span style="color:var(--muted)">Fecha pasada · pendiente de cierre</span></div>
+                <span class="urgency u2">🏃 A CORRER</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="task-group">
+            <h4>2. Cumplimiento próximo</h4>
+            <ul class="task-list">
+              <li class="task-item" data-task="t3">
+                <input type="checkbox" />
+                <div class="task-main"><b>[Tarea próxima 1]</b><br><span style="color:var(--muted)">Fecha cercana · preparar hoy</span></div>
+                <span class="urgency u2">🏃 A CORRER</span>
+              </li>
+              <li class="task-item" data-task="t4">
+                <input type="checkbox" />
+                <div class="task-main"><b>[Tarea próxima 2]</b><br><span style="color:var(--muted)">Fecha esta semana</span></div>
+                <span class="urgency u3">🚶 VE HACIENDO</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="task-group">
+            <h4>3. Cumplimiento futuro</h4>
+            <ul class="task-list">
+              <li class="task-item" data-task="t5">
+                <input type="checkbox" />
+                <div class="task-main"><b>[Tarea futura 1]</b><br><span style="color:var(--muted)">Fecha próxima, pero no inmediata</span></div>
+                <span class="urgency u3">🚶 VE HACIENDO</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="task-group">
+            <h4>4. Sin fecha</h4>
+            <ul class="task-list">
+              <li class="task-item" data-task="t6">
+                <input type="checkbox" />
+                <div class="task-main"><b>[Tarea sin fecha]</b><br><span style="color:var(--muted)">Conviene asignarle día o decidir si sigue abierta</span></div>
+                <span class="urgency u4">🧘 TRANQUI</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <p class="footer-note">Plantilla HTML lista para personalizar con datos reales si después decides conectarla a fuentes externas.</p>
+  </div>
+
+  <script>
+    const calendarGrid = document.getElementById('calendarGrid');
+
+    const monthNames = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+    function stripTime(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    function addDays(date, days) {
+      const d = new Date(date);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function startOfMonday(date) {
+      const d = stripTime(date);
+      const day = (d.getDay() + 6) % 7; // Monday = 0
+      return addDays(d, -day);
+    }
+
+    function endOfSunday(date) {
+      const monday = startOfMonday(date);
+      return addDays(monday, 6);
+    }
+
+    function sameDay(a, b) {
+      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+
+    const today = stripTime(new Date());
+    const windowStart = addDays(today, -14);
+    const windowEnd = addDays(today, 14);
+    const gridStart = startOfMonday(windowStart);
+    const gridEnd = endOfSunday(windowEnd);
+
+    function buildTags(current) {
+      const tags = [];
+      const diff = Math.round((current - today) / 86400000);
+      const inWindow = current >= windowStart && current <= windowEnd;
+      if (!inWindow) return tags;
+
+      if (sameDay(current, today)) {
+        tags.push('<span class="tag today">🌸 hoy</span>');
+        tags.push('<span class="tag task">☑ foco</span>');
+        return tags;
+      }
+
+      if (diff < 0) {
+        if (diff % 3 === 0) tags.push('<span class="tag mail">📧 correo</span>');
+        if (diff % 4 === 0) tags.push('<span class="tag task">☑ vencida</span>');
+      } else {
+        if (diff % 3 === 1) tags.push('<span class="tag date">📅 cita</span>');
+        if (diff % 4 === 1) tags.push('<span class="tag action">↗ acción</span>');
+        if (diff % 5 === 1) tags.push('<span class="tag task">☑ tarea</span>');
+      }
+      return tags;
+    }
+
+    for (let d = new Date(gridStart); d <= gridEnd; d = addDays(d, 1)) {
+      const cell = document.createElement('div');
+      const inWindow = d >= windowStart && d <= windowEnd;
+      const isPast = d < today;
+      const isToday = sameDay(d, today);
+      const isFuture = d > today;
+
+      cell.className = 'day';
+      if (!inWindow) cell.classList.add('outside');
+      if (isPast && inWindow) cell.classList.add('past');
+      if (isFuture && inWindow) cell.classList.add('future');
+      if (isToday) cell.classList.add('today');
+
+      const top = document.createElement('div');
+      top.className = 'day-top';
+      top.innerHTML = `
+        <span class="day-num">${d.getDate()}</span>
+        <span class="month-label">${monthNames[d.getMonth()]}</span>
+      `;
+
+      const tags = document.createElement('div');
+      tags.className = 'micro-tags';
+      tags.innerHTML = buildTags(d).join('');
+
+      cell.appendChild(top);
+      cell.appendChild(tags);
+      calendarGrid.appendChild(cell);
+    }
+
+    const storageKey = 'dashboard_semana_kawaii_v1';
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+
+    document.querySelectorAll('.task-item').forEach(item => {
+      const id = item.dataset.task;
+      const checkbox = item.querySelector('input[type="checkbox"]');
+      if (saved[id]) {
+        checkbox.checked = true;
+        item.classList.add('done');
+      }
+      checkbox.addEventListener('change', () => {
+        const state = JSON.parse(localStorage.getItem(storageKey) || '{}');
+        state[id] = checkbox.checked;
+        localStorage.setItem(storageKey, JSON.stringify(state));
+        item.classList.toggle('done', checkbox.checked);
+      });
+    });
+
+    document.querySelectorAll('.alert-item').forEach(item => {
+      const id = item.dataset.alert;
+      if (saved[id] === 'hidden') {
+        item.style.display = 'none';
+      }
+      item.querySelector('.dismiss').addEventListener('click', () => {
+        const state = JSON.parse(localStorage.getItem(storageKey) || '{}');
+        state[id] = 'hidden';
+        localStorage.setItem(storageKey, JSON.stringify(state));
+        item.style.display = 'none';
+      });
+    });
+
+    document.getElementById('resetLocal').addEventListener('click', () => {
+      localStorage.removeItem(storageKey);
+      location.reload();
+    });
+  </script>
+</body>
+</html>
